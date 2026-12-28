@@ -138,7 +138,7 @@ def dashboard_summary(
             "email": current_user.email,
             "role": current_user.role,
         },
-        "ai": ai_provider.get_config(),
+        "ai": ai_provider.get_config(db=db, user_id=current_user.id),
         "agents_summary": {
             "total": len(agents),
             "online": sum(1 for a in agents if a.is_enabled and a.status in ("online", "busy")),
@@ -214,8 +214,9 @@ def dashboard_summary(
 async def list_ai_models(
     refresh: bool = False,
     current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    return await ai_provider.list_models(force_refresh=refresh)
+    return await ai_provider.list_models(force_refresh=refresh, db=db, user_id=current_user.id)
 
 
 @router.get("/notifications", response_model=List[NotificationResponse])

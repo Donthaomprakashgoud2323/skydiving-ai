@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Activity, Download, ExternalLink, RefreshCw, Server, Terminal } from 'lucide-react'
 import { apiRequest, getStoredToken } from '../services/api'
+import { AIKeysManager } from '../components/AIKeysManager'
 import type { AuditLogItem } from '../types'
 
 export function DeveloperPage() {
@@ -155,6 +156,9 @@ export function DeveloperPage() {
           </div>
         </div>
       </div>
+
+      {/* Multi-API Key Pool */}
+      <AIKeysManager onChanged={() => loadAll()} />
 
       {/* Audit & Agent Logs */}
       <div className="os-panel rounded-2xl p-5">

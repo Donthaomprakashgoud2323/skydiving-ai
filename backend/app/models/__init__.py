@@ -1,4 +1,5 @@
 from .entities import (
+    AIKey,
     Agent,
     AgentTask,
     AppSetting,
@@ -15,6 +16,7 @@ from .entities import (
 )
 
 __all__ = [
+    "AIKey",
     "User",
     "Conversation",
     "Message",

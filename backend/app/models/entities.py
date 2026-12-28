@@ -291,3 +291,27 @@ class AppSetting(Base):
     value = Column(JSON, nullable=True)
     is_secret = Column(Boolean, nullable=False, default=False)
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class AIKey(Base):
+    __tablename__ = "ai_keys"
+
+    id = Column(String(36), primary_key=True, default=new_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    label = Column(String(120), nullable=False)
+    provider = Column(String(48), nullable=False, default="groq")  # groq, openai, openrouter, mistral, together, gemini, custom
+    base_url = Column(String(512), nullable=False, default="https://api.groq.com/openai/v1")
+    default_model = Column(String(160), nullable=True)
+    encrypted_key = Column(Text, nullable=False)
+    key_masked = Column(String(64), nullable=False)
+    priority = Column(Integer, nullable=False, default=10)
+    is_active = Column(Boolean, nullable=False, default=True)
+    is_default = Column(Boolean, nullable=False, default=False)
+    last_status = Column(String(32), nullable=False, default="untested")  # untested, healthy, rate_limited, error
+    last_error = Column(Text, nullable=True)
+    last_tested_at = Column(DateTime(timezone=True), nullable=True)
+    usage_count = Column(Integer, nullable=False, default=0)
+    last_used_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+

@@ -44,10 +44,10 @@ def _clean_speech_text(md: str) -> str:
     return text
 
 
-async def _pick_whisper_model() -> Optional[str]:
-    if not ai_provider.is_configured():
+async def _pick_whisper_model(db: Optional[Session] = None, user_id: Optional[str] = None) -> Optional[str]:
+    if not ai_provider.is_configured(db=db, user_id=user_id):
         return None
-    info = await ai_provider.list_models()
+    info = await ai_provider.list_models(db=db, user_id=user_id)
     models = info.get("models") or []
     for preferred in ("whisper-large-v3-turbo", "whisper-large-v3", "distil-whisper-large-v3-en"):
         if preferred in models:
@@ -59,13 +59,18 @@ async def _pick_whisper_model() -> Optional[str]:
 
 
 @router.get("/status")
-async def voice_status(current_user: User = Depends(get_current_user)):
+async def voice_status(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """Report server-side voice capabilities without exposing API keys."""
-    whisper_model = await _pick_whisper_model()
+    whisper_model = await _pick_whisper_model(db=db, user_id=current_user.id)
+    groq_keys = ai_provider.get_candidate_keys(db=db, user_id=current_user.id, require_provider="groq")
     return {
         "server_stt_available": bool(whisper_model),
-        "provider": settings.AI_PROVIDER if whisper_model else None,
+        "provider": "groq" if whisper_model else None,
         "stt_model": whisper_model,
+        "stt_keys_available": len(groq_keys),
         "max_audio_mb": MAX_AUDIO_BYTES // (1024 * 1024),
         "allowed_formats": list(ALLOWED_AUDIO_EXTENSIONS),
         "websocket_path": "/api/voice/ws",
@@ -85,10 +90,13 @@ async def transcribe_audio(
 
     Privacy: Audio bytes are never written to disk or stored in the database.
     """
-    if not ai_provider.is_configured():
+    candidates = ai_provider.get_candidate_keys(db=db, user_id=current_user.id, require_provider="groq")
+    if not candidates:
+        candidates = ai_provider.get_candidate_keys(db=db, user_id=current_user.id)
+    if not candidates:
         raise HTTPException(
             status_code=503,
-            detail="Server-side speech-to-text is not configured. Set GROQ_API_KEY in backend/.env.",
+            detail="Server-side speech-to-text is not configured. Add a Groq API key in Settings.",
         )
 
     filename = (file.filename or "recording.webm").lower()
@@ -104,70 +112,63 @@ async def transcribe_audio(
     if len(audio_bytes) > MAX_AUDIO_BYTES:
         raise HTTPException(status_code=413, detail="Audio file exceeds 10 MB limit.")
 
-    whisper_model = await _pick_whisper_model()
-    if not whisper_model:
-        raise HTTPException(
-            status_code=503,
-            detail="No Whisper speech-to-text model is available on the configured AI provider.",
-        )
-
+    whisper_model = await _pick_whisper_model(db=db, user_id=current_user.id) or "whisper-large-v3-turbo"
     start = time.perf_counter()
-    base_url = settings.AI_BASE_URL.rstrip("/")
-    api_key = settings.effective_ai_api_key
     content_type = file.content_type or "audio/webm"
+    last_err = ""
 
-    try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.post(
-                f"{base_url}/audio/transcriptions",
-                headers={"Authorization": f"Bearer {api_key}"},
-                files={"file": (filename, audio_bytes, content_type)},
-                data={
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        for cand in candidates:
+            try:
+                resp = await client.post(
+                    f"{cand.base_url}/audio/transcriptions",
+                    headers={"Authorization": f"Bearer {cand.api_key}"},
+                    files={"file": (filename, audio_bytes, content_type)},
+                    data={
+                        "model": whisper_model,
+                        "language": language[:5] if language else "en",
+                        "response_format": "json",
+                    },
+                )
+                if resp.status_code >= 400:
+                    last_err = f"[{cand.label}] HTTP {resp.status_code}: {resp.text[:200]}"
+                    continue
+                data = resp.json()
+                transcript = (data.get("text") or "").strip()
+                latency_ms = round((time.perf_counter() - start) * 1000, 1)
+                db.add(
+                    AuditLog(
+                        user_id=current_user.id,
+                        actor="NOVA",
+                        action="voice_transcribed",
+                        resource_type="voice",
+                        level="info",
+                        status="success",
+                        details={
+                            "model": whisper_model,
+                            "key_label": cand.label,
+                            "bytes": len(audio_bytes),
+                            "chars": len(transcript),
+                            "latency_ms": latency_ms,
+                            "stored_audio": False,
+                        },
+                    )
+                )
+                db.commit()
+                return {
+                    "text": transcript,
                     "model": whisper_model,
-                    "language": language[:5] if language else "en",
-                    "response_format": "json",
-                },
-            )
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Speech transcription request failed: {exc}")
+                    "provider": cand.provider,
+                    "key_label": cand.label,
+                    "language": language,
+                    "latency_ms": latency_ms,
+                    "stored_audio": False,
+                }
+            except Exception as exc:
+                last_err = f"[{cand.label}] {exc}"
+                continue
 
-    if resp.status_code >= 400:
-        raise HTTPException(
-            status_code=502,
-            detail=f"Transcription provider error (HTTP {resp.status_code}): {resp.text[:300]}",
-        )
-
-    data = resp.json()
-    transcript = (data.get("text") or "").strip()
-    latency_ms = round((time.perf_counter() - start) * 1000, 1)
-
-    db.add(
-        AuditLog(
-            user_id=current_user.id,
-            actor="NOVA",
-            action="voice_transcribed",
-            resource_type="voice",
-            level="info",
-            status="success",
-            details={
-                "model": whisper_model,
-                "bytes": len(audio_bytes),
-                "chars": len(transcript),
-                "latency_ms": latency_ms,
-                "stored_audio": False,
-            },
-        )
-    )
-    db.commit()
-
-    return {
-        "text": transcript,
-        "model": whisper_model,
-        "provider": settings.AI_PROVIDER,
-        "language": language,
-        "latency_ms": latency_ms,
-        "stored_audio": False,
-    }
+    raise HTTPException(status_code=502, detail=f"Speech transcription failed across all keys: {last_err}")
 
 
 def _ws_get_user(token: Optional[str], db: Session) -> Optional[User]:

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { CheckCircle2, LogOut, Palette, Save, Shield, Sparkles, XCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { apiRequest } from '../services/api'
+import { AIKeysManager } from '../components/AIKeysManager'
 import type { PendingApproval } from '../types'
 
 const THEMES = [
@@ -222,6 +223,9 @@ export function SettingsPage() {
           {savedMsg && <span className="text-xs text-emerald-400">{savedMsg}</span>}
         </div>
       </form>
+
+      {/* Multi-API Key Pool */}
+      <AIKeysManager onChanged={loadSettings} />
 
       {/* Server-side Env Checklist (Never reveals secrets!) */}
       <div className="os-panel rounded-2xl p-6">

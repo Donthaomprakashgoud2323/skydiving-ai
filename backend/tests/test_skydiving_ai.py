@@ -357,3 +357,148 @@ def test_voice_websocket_flow(client, auth_headers):
         assert isinstance(final["speech_text"], str) and len(final["speech_text"]) > 0
 
 
+def test_ai_keys_crud_and_encryption(client, auth_headers):
+    from app.database.session import SessionLocal
+    from app.models.entities import AIKey
+
+    # Unauthenticated blocked
+    assert client.get("/api/ai-keys").status_code == 401
+
+    # Presets available
+    presets = client.get("/api/ai-keys/providers", headers=auth_headers)
+    assert presets.status_code == 200
+    assert any(p["id"] == "groq" for p in presets.json()["providers"])
+
+    # Add two keys
+    secret_a = "gsk_TESTSECRETPRIMARY_1111AAAA"
+    secret_b = "sk-TESTSECRETBACKUP_2222BBBB"
+    k1 = client.post(
+        "/api/ai-keys",
+        json={
+            "label": "Groq Test Primary",
+            "provider": "groq",
+            "base_url": "https://api.groq.com/openai/v1",
+            "api_key": secret_a,
+            "priority": 1,
+            "is_default": True,
+        },
+        headers=auth_headers,
+    )
+    assert k1.status_code == 201
+    assert secret_a not in k1.text
+    assert k1.json()["key_masked"].endswith("AAAA")
+    k1_id = k1.json()["id"]
+
+    k2 = client.post(
+        "/api/ai-keys",
+        json={
+            "label": "OpenAI Test Backup",
+            "provider": "openai",
+            "base_url": "https://api.openai.com/v1",
+            "api_key": secret_b,
+            "priority": 2,
+            "is_default": False,
+        },
+        headers=auth_headers,
+    )
+    assert k2.status_code == 201
+    assert secret_b not in k2.text
+    k2_id = k2.json()["id"]
+
+    # Confirm DB stores encrypted ciphertext, NOT plaintext
+    db = SessionLocal()
+    try:
+        row = db.query(AIKey).filter(AIKey.id == k1_id).first()
+        assert row is not None and secret_a not in row.encrypted_key
+    finally:
+        db.close()
+
+    # List never reveals secrets
+    listing = client.get("/api/ai-keys", headers=auth_headers)
+    assert listing.status_code == 200
+    assert secret_a not in listing.text and secret_b not in listing.text
+    assert len(listing.json()["keys"]) >= 2
+
+    # Promote backup to default
+    promoted = client.post(f"/api/ai-keys/{k2_id}/set-default", headers=auth_headers)
+    assert promoted.status_code == 200
+    assert promoted.json()["is_default"] is True
+
+    # Cleanup
+    assert client.delete(f"/api/ai-keys/{k1_id}", headers=auth_headers).status_code == 200
+    assert client.delete(f"/api/ai-keys/{k2_id}", headers=auth_headers).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_ai_provider_automatic_failover(client, auth_headers, monkeypatch):
+    import httpx
+    from app.database.session import SessionLocal
+    from app.models.entities import AIKey, User
+    from app.services.ai_provider import ai_provider
+
+    r1 = client.post(
+        "/api/ai-keys",
+        json={
+            "label": "Failover Primary 429",
+            "provider": "groq",
+            "base_url": "https://mock1.local/v1",
+            "api_key": "gsk_MOCK_PRIMARY_KEY_1111",
+            "default_model": "model-a",
+            "priority": 1,
+            "is_default": True,
+        },
+        headers=auth_headers,
+    ).json()
+    r2 = client.post(
+        "/api/ai-keys",
+        json={
+            "label": "Failover Backup 200",
+            "provider": "groq",
+            "base_url": "https://mock2.local/v1",
+            "api_key": "gsk_MOCK_BACKUP_KEY_2222",
+            "default_model": "model-b",
+            "priority": 2,
+            "is_default": False,
+        },
+        headers=auth_headers,
+    ).json()
+
+    async def fake_post(self, url, headers=None, json=None):
+        if "mock1.local" in str(url):
+            return httpx.Response(429, text="rate limit reached", request=httpx.Request("POST", url))
+        return httpx.Response(
+            200,
+            json={
+                "model": "model-b",
+                "choices": [{"message": {"content": "BACKUP_OK"}}],
+                "usage": {"prompt_tokens": 5, "completion_tokens": 2},
+            },
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.email == "pilot@skydiving.ai").first()
+        reply, meta = await ai_provider.chat_completion(
+            [{"role": "user", "content": "ping"}],
+            db=db,
+            user_id=user.id,
+        )
+        assert reply == "BACKUP_OK"
+        assert meta["failover_used"] is True
+        assert meta["key_label"] == "Failover Backup 200"
+
+        k1_row = db.query(AIKey).filter(AIKey.id == r1["id"]).first()
+        k2_row = db.query(AIKey).filter(AIKey.id == r2["id"]).first()
+        assert k1_row.last_status == "rate_limited"
+        assert k2_row.last_status == "healthy"
+        assert k2_row.usage_count == 1
+    finally:
+        db.close()
+
+    client.delete(f"/api/ai-keys/{r1['id']}", headers=auth_headers)
+    client.delete(f"/api/ai-keys/{r2['id']}", headers=auth_headers)
+
+
+

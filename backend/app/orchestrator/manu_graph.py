@@ -443,7 +443,7 @@ class ManuOrchestrator:
         model_used = None
         llm_error = None
 
-        if ai_provider.is_configured():
+        if ai_provider.is_configured(db=self.db, user_id=user_id):
             memory_context = "\n".join(
                 f"- [{m['type']}] {m['title']}: {m['content']}" for m in state.get("memories_used", [])
             ) or "No matching memories."
@@ -470,6 +470,8 @@ class ManuOrchestrator:
                         msgs,
                         model=state.get("model"),
                         temperature=0.35 if code in ("NEXUS", "ORACLE", "SENTINEL") else 0.5,
+                        db=self.db,
+                        user_id=user_id,
                     )
                     return {
                         "agent": code,
