@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { Brain, Edit3, Pin, Plus, Search, Trash2, X } from 'lucide-react'
 import { apiRequest } from '../services/api'
+import { TrainingStudio } from '../components/TrainingStudio'
 import type { MemoryItem } from '../types'
 
 const MEMORY_TYPES = ['all', 'long_term', 'short_term', 'preference', 'conversation']
 
 export function MemoryPage() {
+  const [tab, setTab] = useState<'vault' | 'training'>('vault')
   const [memories, setMemories] = useState<MemoryItem[]>([])
   const [stats, setStats] = useState<Record<string, number>>({})
   const [typeFilter, setTypeFilter] = useState('all')
@@ -97,15 +99,44 @@ export function MemoryPage() {
             Persistent short-term, long-term, preference, and conversation memories retrieved by MANU.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="os-btn-primary flex items-center gap-2 rounded-xl px-4 py-2 text-xs"
-        >
-          <Plus className="h-4 w-4" />
-          Add Memory
-        </button>
+        <div className="flex items-center gap-2">
+          <div className="flex rounded-xl border border-slate-800 bg-slate-900/60 p-1 text-xs">
+            <button
+              type="button"
+              onClick={() => setTab('vault')}
+              className={`rounded-lg px-3 py-1.5 font-medium transition ${
+                tab === 'vault' ? 'bg-cyan-500/20 text-cyan-300' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Memory Vault
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('training')}
+              className={`rounded-lg px-3 py-1.5 font-medium transition ${
+                tab === 'training' ? 'bg-cyan-500/20 text-cyan-300' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Training &amp; Live Data
+            </button>
+          </div>
+          {tab === 'vault' && (
+            <button
+              type="button"
+              onClick={openCreate}
+              className="os-btn-primary flex items-center gap-2 rounded-xl px-4 py-2 text-xs"
+            >
+              <Plus className="h-4 w-4" />
+              Add Memory
+            </button>
+          )}
+        </div>
       </div>
+
+      {tab === 'training' ? (
+        <TrainingStudio onMemoryChanged={() => loadMemories()} />
+      ) : (
+        <>
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -298,6 +329,8 @@ export function MemoryPage() {
             </button>
           </form>
         </div>
+      )}
+        </>
       )}
     </div>
   )

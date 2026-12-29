@@ -12,6 +12,7 @@ from .entities import (
     Notification,
     PendingApproval,
     ToolExecution,
+    TrainingExample,
     User,
 )
 
@@ -30,4 +31,5 @@ __all__ = [
     "PendingApproval",
     "AuditLog",
     "AppSetting",
+    "TrainingExample",
 ]

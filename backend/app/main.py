@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import agents, ai_keys, auth, automations, chat, mcp, memory, system, voice
+from app.api import agents, ai_keys, auth, automations, chat, mcp, memory, system, training, voice
 from app.config.settings import get_settings
 from app.database import SessionLocal, init_database, seed_database
 from app.security.rate_limit import enforce_rate_limit
@@ -31,7 +31,7 @@ app = FastAPI(
     description=(
         "Full-stack personal AI operating system powered by MANU (Master Autonomous Neural Unit), "
         "LangGraph multi-agent orchestration, multi-key/multi-provider AI failover, "
-        "MCP tool execution, CORTEX memory, SENTINEL approvals, NOVA voice, and PULSE automations."
+        "MCP tool execution, CORTEX memory, Training Data Studio, SENTINEL approvals, NOVA voice, and PULSE automations."
     ),
     version=settings.APP_VERSION,
     docs_url="/docs",
@@ -55,6 +55,7 @@ app.include_router(agents.router, prefix=prefix)
 app.include_router(ai_keys.router, prefix=prefix)
 app.include_router(mcp.router, prefix=prefix)
 app.include_router(memory.router, prefix=prefix)
+app.include_router(training.router, prefix=prefix)
 app.include_router(automations.router, prefix=prefix)
 app.include_router(voice.router, prefix=prefix)
 app.include_router(system.router, prefix=prefix)

@@ -315,3 +315,20 @@ class AIKey(Base):
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
+
+class TrainingExample(Base):
+    __tablename__ = "training_examples"
+
+    id = Column(String(36), primary_key=True, default=new_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    agent_code = Column(String(32), nullable=False, default="MANU")
+    user_prompt = Column(Text, nullable=False)
+    ideal_response = Column(Text, nullable=False)
+    category = Column(String(64), nullable=False, default="knowledge")
+    rating = Column(Integer, nullable=False, default=5)  # 1-5
+    is_active = Column(Boolean, nullable=False, default=True)
+    source = Column(String(32), nullable=False, default="manual")  # manual, chat_feedback, ingest
+    created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+

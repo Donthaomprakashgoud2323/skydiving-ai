@@ -501,4 +501,42 @@ async def test_ai_provider_automatic_failover(client, auth_headers, monkeypatch)
     client.delete(f"/api/ai-keys/{r2['id']}", headers=auth_headers)
 
 
+def test_training_studio_and_jsonl_export(client, auth_headers):
+    assert client.get("/api/training/present-context").status_code == 401
+    ctx = client.get("/api/training/present-context", headers=auth_headers)
+    assert ctx.status_code == 200
+    assert "date_label" in ctx.json() and "ist" in ctx.json()
+
+    ing = client.post(
+        "/api/training/ingest",
+        json={
+            "title": "Current Launch Target",
+            "content": "SKYDIVING AI v1.0 is live with MANU orchestrator and 10 agents as of December 29, 2026.",
+            "tags": ["release", "2026"],
+            "pin": True,
+            "also_create_training_pair": True,
+        },
+        headers=auth_headers,
+    )
+    assert ing.status_code == 201
+    mem_id = ing.json()["memory_id"]
+    ex_id = ing.json()["training_example_id"]
+    assert ex_id is not None
+
+    # JSONL export returns valid JSON lines
+    exp = client.get("/api/training/export-jsonl", headers=auth_headers)
+    assert exp.status_code == 200
+    assert "jsonl" in exp.headers["content-type"]
+    lines = [ln for ln in exp.text.strip().splitlines() if ln]
+    assert len(lines) >= 1
+    import json
+    parsed = json.loads(lines[0])
+    assert "messages" in parsed and len(parsed["messages"]) == 3
+
+    # Cleanup
+    assert client.delete(f"/api/training/examples/{ex_id}", headers=auth_headers).status_code == 200
+    assert client.delete(f"/api/memories/{mem_id}", headers=auth_headers).status_code == 200
+
+
+
 

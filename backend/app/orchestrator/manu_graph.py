@@ -1,9 +1,10 @@
 import asyncio
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, TypedDict
 from langgraph.graph import END, START, StateGraph
+from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
 from app.agents.registry import AGENT_DEFINITIONS, AGENT_MAP
@@ -17,6 +18,7 @@ from app.models.entities import (
     Memory,
     Notification,
     PendingApproval,
+    TrainingExample,
 )
 from app.security.sandbox import is_sensitive_action
 from app.services.ai_provider import AIProviderError, ai_provider
@@ -444,6 +446,13 @@ class ManuOrchestrator:
         llm_error = None
 
         if ai_provider.is_configured(db=self.db, user_id=user_id):
+            now_utc = datetime.now(timezone.utc)
+            now_ist = now_utc + timedelta(hours=5, minutes=30)
+            present_context = (
+                f"Present Date/Time (UTC): {now_utc.strftime('%A, %B %d, %Y %H:%M UTC')}\n"
+                f"Present Date/Time (IST): {now_ist.strftime('%A, %B %d, %Y %I:%M %p IST')}\n"
+                f"Connected MCP Servers: {', '.join(connected_servers.keys()) or 'none'}"
+            )
             memory_context = "\n".join(
                 f"- [{m['type']}] {m['title']}: {m['content']}" for m in state.get("memories_used", [])
             ) or "No matching memories."
@@ -451,13 +460,25 @@ class ManuOrchestrator:
                 f"- {t['tool']} ({t['status']}): {t['output'] if t['output'] else t['error']}"
                 for t in tool_results
             ) or "No tools were executed for this turn."
+            training_rows = (
+                self.db.query(TrainingExample)
+                .filter(TrainingExample.user_id == user_id, TrainingExample.is_active == True)  # noqa: E712
+                .order_by(desc(TrainingExample.rating), desc(TrainingExample.updated_at))
+                .limit(4)
+                .all()
+            )
+            training_context = "\n".join(
+                f"Q: {ex.user_prompt}\nA: {ex.ideal_response}" for ex in training_rows
+            ) or "No custom training examples active."
 
             async def _run_specialist(code: str) -> Dict[str, Any]:
                 t0 = time.perf_counter()
                 info = AGENT_MAP.get(code, AGENT_MAP["MANU"])
                 sys_prompt = (
                     f"{info['system_prompt']}\n\n"
+                    f"Live System & Present Time Context:\n{present_context}\n\n"
                     f"Relevant CORTEX memories:\n{memory_context}\n\n"
+                    f"Curated Training Examples (prioritize these facts and style):\n{training_context}\n\n"
                     f"Real MCP tool execution results:\n{tools_context}\n\n"
                     f"{'Keep your answer concise and conversational for voice output.' if state.get('voice_mode') else ''}"
                 )
