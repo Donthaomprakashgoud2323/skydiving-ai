@@ -15,20 +15,20 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    APP_NAME: str = "SKYDIVING AI"
+    APP_NAME: str = "MANU AI"
     APP_VERSION: str = "1.0.0"
     APP_ENV: str = "development"
     DEBUG: bool = True
     API_PREFIX: str = "/api"
 
     # Security
-    SECRET_KEY: str = "skydiving-ai-dev-secret-change-in-production-9f8e7d6c5b4a"
+    SECRET_KEY: str = "manu-ai-dev-secret-change-in-production-9f8e7d6c5b4a"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # Database
-    DATABASE_URL: str = f"sqlite:///{BACKEND_ROOT / 'skydiving_ai.db'}"
+    DATABASE_URL: str = f"sqlite:///{BACKEND_ROOT / 'manu_ai.db'}"
 
     # Configurable AI Provider (Groq by default, OpenAI-compatible interface)
     AI_PROVIDER: str = "groq"
@@ -57,8 +57,8 @@ class Settings(BaseSettings):
 
     # Local dev seed
     SEED_DEFAULT_USER: bool = True
-    DEFAULT_USER_EMAIL: str = "pilot@skydiving.ai"
-    DEFAULT_USER_PASSWORD: str = "SkydivingOS!2026"
+    DEFAULT_USER_EMAIL: str = "pilot@manu.ai"
+    DEFAULT_USER_PASSWORD: str = "ManuAIOS!2026"
     DEFAULT_USER_NAME: str = "Commander"
 
     @property

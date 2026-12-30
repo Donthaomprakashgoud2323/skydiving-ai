@@ -75,7 +75,7 @@ def seed_database(db: Session) -> None:
     welcome_file = settings.sandbox_path / "README_SANDBOX.txt"
     if not welcome_file.exists():
         welcome_file.write_text(
-            "SKYDIVING AI Sandbox Workspace\n"
+            "MANU AI Sandbox Workspace\n"
             "==============================\n"
             "All filesystem MCP tool calls are strictly confined to this directory.\n"
             "Path traversal outside this folder is blocked by SENTINEL.\n",
@@ -109,7 +109,7 @@ def seed_database(db: Session) -> None:
                     user_id=default_user.id,
                     memory_type="preference",
                     title="Primary Assistant Identity",
-                    content="MANU (Master Autonomous Neural Unit) is the sole user-facing orchestrator for SKYDIVING AI.",
+                    content="MANU (Master Autonomous Neural Unit) is the sole user-facing orchestrator for MANU AI.",
                     tags=["system", "manu", "preference"],
                     source_agent="CORTEX",
                     importance=5,
@@ -131,7 +131,7 @@ def seed_database(db: Session) -> None:
             db.add(
                 Notification(
                     user_id=default_user.id,
-                    title="SKYDIVING AI OS Initialized",
+                    title="MANU AI OS Initialized",
                     message=(
                         "MANU and all 9 specialist agents are online. Local Sandbox Filesystem and "
                         "Custom Python Tools MCP servers are connected. Configure GROQ_API_KEY in "

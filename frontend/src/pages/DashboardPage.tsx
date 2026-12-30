@@ -122,24 +122,31 @@ export function DashboardPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       {/* Greeting Header */}
       <div className="os-panel flex flex-col justify-between gap-4 rounded-2xl p-6 md:flex-row md:items-center">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-[0.16em] text-cyan-400">
-            SKYDIVING AI Operating System
-          </p>
-          <h1 className="font-display mt-1 text-2xl font-bold text-white sm:text-3xl">
-            {getGreeting()}, {data.user.username}
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            MANU is online with{' '}
-            <span className="font-semibold text-cyan-300">
-              {data.agents_summary.online}/{data.agents_summary.total}
-            </span>{' '}
-            agents ready and{' '}
-            <span className="font-semibold text-teal-300">
-              {data.mcp_summary.connected}/{data.mcp_summary.total}
-            </span>{' '}
-            MCP integrations connected.
-          </p>
+        <div className="flex items-center gap-5">
+          <img
+            src="/manu-ai-avatar.jpg"
+            alt="MANU AI"
+            className="hidden h-24 w-24 shrink-0 rounded-2xl object-cover ring-2 ring-cyan-400/50 shadow-[0_0_28px_rgba(0,212,255,0.28)] sm:block"
+          />
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-cyan-400">
+              MANU AI Operating System
+            </p>
+            <h1 className="font-display mt-1 text-2xl font-bold text-white sm:text-3xl">
+              {getGreeting()}, {data.user.username}
+            </h1>
+            <p className="mt-1 text-sm text-slate-400">
+              MANU is online with{' '}
+              <span className="font-semibold text-cyan-300">
+                {data.agents_summary.online}/{data.agents_summary.total}
+              </span>{' '}
+              agents ready and{' '}
+              <span className="font-semibold text-teal-300">
+                {data.mcp_summary.connected}/{data.mcp_summary.total}
+              </span>{' '}
+              MCP integrations connected.
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2.5">
           <button
@@ -311,12 +318,20 @@ export function DashboardPage() {
                 onClick={() => navigate(`/chat?agent=${agent.code}`)}
                 className="os-panel-interactive flex items-center gap-3 rounded-xl p-3 text-left"
               >
-                <div
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-display text-xs font-bold text-[#03101d]"
-                  style={{ background: agent.accent_color }}
-                >
-                  {agent.code.slice(0, 2)}
-                </div>
+                {agent.code === 'MANU' ? (
+                  <img
+                    src="/manu-ai-icon.jpg"
+                    alt="MANU"
+                    className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-cyan-400/50"
+                  />
+                ) : (
+                  <div
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-display text-xs font-bold text-[#03101d]"
+                    style={{ background: agent.accent_color }}
+                  >
+                    {agent.code.slice(0, 2)}
+                  </div>
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="font-display text-sm font-semibold text-white">{agent.code}</span>

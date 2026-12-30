@@ -1,7 +1,7 @@
-# SKYDIVING AI — System Architecture
+# MANU AI — System Architecture
 
 ## 1. Central Orchestrator: MANU
-**MANU (Master Autonomous Neural Unit)** is the sole user-facing controller of SKYDIVING AI. Specialist agents never speak directly to the user; every agent reports back to MANU, which verifies outputs, recovers from recoverable errors, and synthesizes a unified response.
+**MANU (Master Autonomous Neural Unit)** is the sole user-facing controller of MANU AI. Specialist agents never speak directly to the user; every agent reports back to MANU, which verifies outputs, recovers from recoverable errors, and synthesizes a unified response.
 
 ```
 User (Text / Voice)

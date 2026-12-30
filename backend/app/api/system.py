@@ -416,7 +416,7 @@ def export_project_zip(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Stream a clean, runnable ZIP archive of SKYDIVING AI without secrets or caches."""
+    """Stream a clean, runnable ZIP archive of MANU AI without secrets or caches."""
     project_root = Path(__file__).resolve().parents[3]
     excluded_dirs = {".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "dist", ".git"}
     excluded_files = {".env"}
@@ -435,7 +435,7 @@ def export_project_zip(
             if path.name.endswith(excluded_suffixes):
                 continue
             # Keep .env.example safely
-            zf.write(path, arcname=str(Path("skydiving-ai") / rel))
+            zf.write(path, arcname=str(Path("manu-ai") / rel))
 
     buf.seek(0)
     db.add(
@@ -453,6 +453,6 @@ def export_project_zip(
     return StreamingResponse(
         buf,
         media_type="application/zip",
-        headers={"Content-Disposition": 'attachment; filename="skydiving-ai.zip"'},
+        headers={"Content-Disposition": 'attachment; filename="manu-ai.zip"'},
     )
 

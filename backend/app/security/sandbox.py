@@ -110,7 +110,7 @@ def execute_sandboxed_python(code: str) -> Dict[str, Any]:
         "math": math,
         "statistics": statistics,
     }
-    compiled = compile(tree, filename="<skydiving-sandbox>", mode="exec")
+    compiled = compile(tree, filename="<manu-ai-sandbox>", mode="exec")
     with redirect_stdout(stdout_buf):
         exec(compiled, env, env)
 

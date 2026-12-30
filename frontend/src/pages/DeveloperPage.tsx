@@ -25,7 +25,7 @@ export function DeveloperPage() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = 'skydiving-ai.zip'
+      a.download = 'manu-ai.zip'
       document.body.appendChild(a)
       a.click()
       a.remove()

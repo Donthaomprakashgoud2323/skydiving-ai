@@ -49,10 +49,10 @@ export function ChatPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [attachments, setAttachments] = useState<Array<{ filename: string; sandbox_path: string }>>([])
   const [autoSendVoice, setAutoSendVoice] = useState(
-    () => localStorage.getItem('skydiving_auto_send_voice') === 'true'
+    () => localStorage.getItem('manu_ai_auto_send_voice') === 'true'
   )
   const [autoSpeakReplies, setAutoSpeakReplies] = useState(
-    () => localStorage.getItem('skydiving_auto_speak_chat') === 'true'
+    () => localStorage.getItem('manu_ai_auto_speak_chat') === 'true'
   )
 
   const voice = useVoiceEngine()
@@ -63,12 +63,12 @@ export function ChatPage() {
 
   const toggleAutoSendVoice = (val: boolean) => {
     setAutoSendVoice(val)
-    localStorage.setItem('skydiving_auto_send_voice', String(val))
+    localStorage.setItem('manu_ai_auto_send_voice', String(val))
   }
 
   const toggleAutoSpeak = (val: boolean) => {
     setAutoSpeakReplies(val)
-    localStorage.setItem('skydiving_auto_speak_chat', String(val))
+    localStorage.setItem('manu_ai_auto_speak_chat', String(val))
     if (!val) voice.stopSpeech()
   }
 
@@ -188,7 +188,7 @@ export function ChatPage() {
           conversation_id: activeConvId,
           message: text,
           agent: selectedAgent,
-          model: localStorage.getItem('skydiving_ai_model') || null,
+          model: localStorage.getItem('manu_ai_model') || null,
           attachments: currentAttachments,
         },
         {
@@ -335,9 +335,11 @@ export function ChatPage() {
         {/* Top bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sky-500/12 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-400 to-sky-600 font-display text-xs font-bold text-[#03101d]">
-              M
-            </div>
+            <img
+              src="/manu-ai-icon.jpg"
+              alt="MANU AI"
+              className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-cyan-400/50"
+            />
             <div>
               <div className="font-display text-sm font-semibold text-white">MANU Console</div>
               <div className="text-[11px] text-slate-400">
@@ -389,10 +391,12 @@ export function ChatPage() {
         {/* Message feed */}
         <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
           {messages.length === 0 && !streaming && (
-            <div className="mx-auto flex max-w-xl flex-col items-center py-10 text-center">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400/20 to-sky-600/20 ring-1 ring-cyan-400/30">
-                <span className="font-display text-2xl font-bold text-cyan-300">M</span>
-              </div>
+            <div className="mx-auto flex max-w-xl flex-col items-center py-3 text-center">
+              <img
+                src="/manu-ai-avatar.jpg"
+                alt="Hello! I'm Manu AI"
+                className="mb-3 h-28 w-28 rounded-3xl object-cover ring-2 ring-cyan-400/50 shadow-[0_0_30px_rgba(0,212,255,0.28)]"
+              />
               <h2 className="font-display text-xl font-bold text-white">
                 How can MANU assist you today?
               </h2>
@@ -432,7 +436,14 @@ export function ChatPage() {
                   {msg.role === 'assistant' && (
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display font-semibold text-cyan-300">MANU</span>
+                        <span className="flex items-center gap-1.5 font-display font-semibold text-cyan-300">
+                          <img
+                            src="/manu-ai-icon.jpg"
+                            alt="MANU"
+                            className="h-5 w-5 rounded-md object-cover ring-1 ring-cyan-400/45"
+                          />
+                          MANU
+                        </span>
                         {msg.delegated_agents?.map((code) => (
                           <span
                             key={code}

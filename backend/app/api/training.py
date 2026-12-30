@@ -109,7 +109,7 @@ def present_context(
         .count(),
         "training_note": (
             "API-hosted models (Groq/OpenAI-compatible) do not update neural weights directly over chat APIs. "
-            "SKYDIVING AI trains behavior immediately via CORTEX RAG knowledge grounding + active few-shot "
+            "MANU AI trains behavior immediately via CORTEX RAG knowledge grounding + active few-shot "
             "training pairs, and exports standard JSONL datasets for external fine-tuning."
         ),
     }

@@ -1,4 +1,4 @@
-# SKYDIVING AI — Troubleshooting Guide
+# MANU AI — Troubleshooting Guide
 
 ## AI Provider / Chat Issues
 - **Chat shows "Local Orchestration Mode":**
@@ -6,7 +6,7 @@
 - **HTTP 401 from Groq API:**
   Your API key is invalid or revoked. Generate a fresh key in the Groq Console and update `backend/.env`.
 - **Model not found / deprecated:**
-  Leave `AI_MODEL=` blank in `backend/.env` so SKYDIVING AI dynamically discovers active models from `/models`.
+  Leave `AI_MODEL=` blank in `backend/.env` so MANU AI dynamically discovers active models from `/models`.
 
 ## Voice & Microphone Issues
 - **"Microphone permission was denied":**
@@ -24,7 +24,7 @@
 - **GitHub / Gmail / Google Calendar / PostgreSQL show `unconfigured`:**
   This is honest status reporting—no integration is marked connected until its real credentials exist in `backend/.env` and **Test & Connect** succeeds.
 - **Sandbox path denied:**
-  Filesystem tools are intentionally restricted to `SANDBOX_DIR` (`skydiving-ai/data/sandbox`).
+  Filesystem tools are intentionally restricted to `SANDBOX_DIR` (`manu-ai/data/sandbox`).
 
 ## Database & Startup
 - **Port 8000 or 5173 already in use:**

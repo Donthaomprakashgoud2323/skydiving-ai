@@ -17,8 +17,13 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
   if (loading) {
     return (
-      <div className="os-backdrop flex h-screen items-center justify-center text-sm text-cyan-300">
-        Booting SKYDIVING AI...
+      <div className="os-backdrop flex h-screen flex-col items-center justify-center gap-4 text-sm text-cyan-300">
+        <img
+          src="/manu-ai-avatar.jpg"
+          alt="MANU AI"
+          className="h-24 w-24 rounded-3xl object-cover ring-2 ring-cyan-400/50 shadow-[0_0_32px_rgba(0,212,255,0.35)]"
+        />
+        <span className="font-display tracking-wide">Booting MANU AI...</span>
       </div>
     )
   }
@@ -28,7 +33,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   React.useEffect(() => {
-    const saved = localStorage.getItem('skydiving_theme')
+    const saved = localStorage.getItem('manu_ai_theme')
     if (saved) applyTheme(saved)
   }, [])
   return (

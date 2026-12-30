@@ -2,11 +2,11 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-echo "Starting SKYDIVING AI Backend on :8000..."
+echo "Starting MANU AI Backend on :8000..."
 (cd "$ROOT/backend" && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000) &
 BACK_PID=$!
 
-echo "Starting SKYDIVING AI Frontend on :5173..."
+echo "Starting MANU AI Frontend on :5173..."
 (cd "$ROOT/frontend" && npm run dev -- --host 0.0.0.0 --port 5173) &
 FRONT_PID=$!
 

@@ -20,7 +20,7 @@ def get_default_mcp_servers(settings: Settings) -> List[Dict[str, Any]]:
             "slug": "filesystem",
             "category": "local",
             "description": (
-                "Restricted read/write access confined strictly to the SKYDIVING AI sandbox directory "
+                "Restricted read/write access confined strictly to the MANU AI sandbox directory "
                 "(no path traversal, no host filesystem exposure)."
             ),
             "transport": "builtin",
