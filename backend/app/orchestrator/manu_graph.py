@@ -666,7 +666,7 @@ class ManuOrchestrator:
             [
                 "",
                 "---",
-                "> **Live LLM inference is not configured yet.** Add your `GROQ_API_KEY` (or any OpenAI-compatible `AI_API_KEY` + `AI_BASE_URL`) to `skydiving-ai/backend/.env` and restart the backend to enable streaming AI synthesis across all 10 agents. Real local orchestration, agent delegation, SENTINEL approvals, CORTEX memory, and built-in sandbox MCP tools are already live.",
+                "> **Live LLM inference is not configured yet.** Add your `GROQ_API_KEY` (or any OpenAI-compatible `AI_API_KEY` + `AI_BASE_URL`) to `manu-ai/backend/.env` and restart the backend to enable streaming AI synthesis across all 10 agents. Real local orchestration, agent delegation, SENTINEL approvals, CORTEX memory, and built-in sandbox MCP tools are already live.",
             ]
         )
         return {"final_response": "\n".join(lines), "status": "completed"}

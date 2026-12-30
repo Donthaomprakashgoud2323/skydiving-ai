@@ -7,9 +7,9 @@ export function AuthPage() {
   const { login, register } = useAuth()
   const navigate = useNavigate()
   const [mode, setMode] = useState<'login' | 'register'>('login')
-  const [email, setEmail] = useState('pilot@skydiving.ai')
+  const [email, setEmail] = useState('pilot@manu.ai')
   const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('SkydivingOS!2026')
+  const [password, setPassword] = useState('ManuAIOS!2026')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -37,22 +37,32 @@ export function AuthPage() {
         {/* Left brand panel */}
         <div className="flex flex-col justify-between bg-gradient-to-br from-[#071528] via-[#06101e] to-[#040912] p-8 sm:p-10">
           <div>
-            <div className="mb-8 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-sky-600 shadow-lg shadow-cyan-500/30">
-                <span className="font-display text-lg font-bold text-[#03101d]">M</span>
-              </div>
+            <div className="mb-6 flex items-center gap-3">
+              <img
+                src="/manu-ai-icon.jpg"
+                alt="MANU AI"
+                className="h-11 w-11 shrink-0 rounded-2xl object-cover ring-2 ring-cyan-400/50 shadow-lg shadow-cyan-500/30"
+              />
               <div>
-                <h1 className="font-display text-xl font-bold tracking-tight text-white">SKYDIVING AI</h1>
+                <h1 className="font-display text-xl font-bold tracking-tight text-white">MANU AI</h1>
                 <p className="text-[11px] uppercase tracking-[0.2em] text-cyan-400">Personal AI OS</p>
               </div>
             </div>
 
-            <h2 className="font-display text-3xl font-bold leading-tight text-white">
+            <div className="mb-5 overflow-hidden rounded-2xl border border-cyan-400/30 bg-[#040914] shadow-[0_0_32px_rgba(0,212,255,0.18)]">
+              <img
+                src="/manu-ai-avatar.jpg"
+                alt="Hello! I'm Manu AI"
+                className="h-56 w-full object-cover object-top"
+              />
+            </div>
+
+            <h2 className="font-display text-2xl font-bold leading-tight text-white">
               Meet MANU.
               <br />
               <span className="text-cyan-400">Your central intelligence.</span>
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-400">
+            <p className="mt-2.5 text-xs leading-relaxed text-slate-400">
               Master Autonomous Neural Unit orchestrating 9 specialist agents, MCP tool servers,
               persistent memory, voice commands, and SENTINEL approval security.
             </p>
@@ -64,8 +74,8 @@ export function AuthPage() {
               <span>Bcrypt-hashed auth, JWT sessions, sandboxed tools &amp; audit logs.</span>
             </div>
             <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/6 p-3 font-mono text-[11px] text-cyan-200/90">
-              Dev seed: <span className="text-white">pilot@skydiving.ai</span> /{' '}
-              <span className="text-white">SkydivingOS!2026</span>
+              Dev seed: <span className="text-white">pilot@manu.ai</span> /{' '}
+              <span className="text-white">ManuAIOS!2026</span>
             </div>
           </div>
         </div>
@@ -128,7 +138,7 @@ export function AuthPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="pilot@skydiving.ai"
+                  placeholder="pilot@manu.ai"
                   className="os-input w-full rounded-xl py-2.5 pl-10 pr-3.5 text-sm"
                 />
               </div>

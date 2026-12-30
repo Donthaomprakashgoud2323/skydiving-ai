@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 # Point database & sandbox to a temporary directory BEFORE importing app modules
 _TMP_DIR = tempfile.TemporaryDirectory()
-os.environ["DATABASE_URL"] = f"sqlite:///{Path(_TMP_DIR.name) / 'test_skydiving.db'}"
+os.environ["DATABASE_URL"] = f"sqlite:///{Path(_TMP_DIR.name) / 'test_manu_ai.db'}"
 os.environ["SANDBOX_DIR"] = str(Path(_TMP_DIR.name) / "sandbox")
 os.environ["SEED_DEFAULT_USER"] = "true"
 os.environ["RATE_LIMIT_PER_MINUTE"] = "1000"
@@ -28,7 +28,7 @@ def client():
 def auth_headers(client):
     resp = client.post(
         "/api/auth/login",
-        json={"email": "pilot@skydiving.ai", "password": "SkydivingOS!2026"},
+        json={"email": "pilot@manu.ai", "password": "ManuAIOS!2026"},
     )
     assert resp.status_code == 200, resp.text
     token = resp.json()["access_token"]
@@ -49,13 +49,13 @@ def test_authentication_flow(client):
     assert client.get("/api/auth/me").status_code == 401
 
     # Wrong password rejected
-    bad = client.post("/api/auth/login", json={"email": "pilot@skydiving.ai", "password": "wrongpassword"})
+    bad = client.post("/api/auth/login", json={"email": "pilot@manu.ai", "password": "wrongpassword"})
     assert bad.status_code == 401
 
     # Register new user
     reg = client.post(
         "/api/auth/register",
-        json={"email": "tester@skydiving.ai", "username": "Tester", "password": "StrongPassword!1"},
+        json={"email": "tester@manu.ai", "username": "Tester", "password": "StrongPassword!1"},
     )
     assert reg.status_code == 201
     token = reg.json()["access_token"]
@@ -63,14 +63,14 @@ def test_authentication_flow(client):
     # Duplicate register rejected
     dup = client.post(
         "/api/auth/register",
-        json={"email": "tester@skydiving.ai", "username": "Tester", "password": "StrongPassword!1"},
+        json={"email": "tester@manu.ai", "username": "Tester", "password": "StrongPassword!1"},
     )
     assert dup.status_code == 409
 
     # Profile check succeeds
     me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert me.status_code == 200
-    assert me.json()["email"] == "tester@skydiving.ai"
+    assert me.json()["email"] == "tester@manu.ai"
 
 
 def test_agents_seeded_and_controls(client, auth_headers):
@@ -293,9 +293,9 @@ def test_project_export_zip(client, auth_headers):
     assert resp.headers["content-type"] == "application/zip"
     with zipfile.ZipFile(io.BytesIO(resp.content), "r") as zf:
         names = zf.namelist()
-        assert "skydiving-ai/README.md" in names
-        assert "skydiving-ai/backend/app/main.py" in names
-        assert "skydiving-ai/backend/.env.example" in names
+        assert "manu-ai/README.md" in names
+        assert "manu-ai/backend/app/main.py" in names
+        assert "manu-ai/backend/.env.example" in names
         assert not any(n.endswith("/.env") for n in names)
 
 
@@ -479,7 +479,7 @@ async def test_ai_provider_automatic_failover(client, auth_headers, monkeypatch)
     monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
     db = SessionLocal()
     try:
-        user = db.query(User).filter(User.email == "pilot@skydiving.ai").first()
+        user = db.query(User).filter(User.email == "pilot@manu.ai").first()
         reply, meta = await ai_provider.chat_completion(
             [{"role": "user", "content": "ping"}],
             db=db,
@@ -511,7 +511,7 @@ def test_training_studio_and_jsonl_export(client, auth_headers):
         "/api/training/ingest",
         json={
             "title": "Current Launch Target",
-            "content": "SKYDIVING AI v1.0 is live with MANU orchestrator and 10 agents as of December 29, 2026.",
+            "content": "MANU AI v1.0 is live with MANU orchestrator and 10 agents as of December 29, 2026.",
             "tags": ["release", "2026"],
             "pin": True,
             "also_create_training_pair": True,

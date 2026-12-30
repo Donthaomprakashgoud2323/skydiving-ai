@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'skydiving_ai_token'
+const TOKEN_KEY = 'manu_ai_token'
 const API_BASE = '/api'
 
 export function getStoredToken(): string | null {

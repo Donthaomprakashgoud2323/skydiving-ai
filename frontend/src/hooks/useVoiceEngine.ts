@@ -51,9 +51,9 @@ function formatMicError(err: any): string {
   return `Microphone error: ${err?.message || code || 'Unable to access audio input.'}`
 }
 
-const PREF_RATE_KEY = 'skydiving_voice_rate'
-const PREF_VOICE_KEY = 'skydiving_voice_uri'
-const PREF_ENGINE_KEY = 'skydiving_stt_engine'
+const PREF_RATE_KEY = 'manu_ai_voice_rate'
+const PREF_VOICE_KEY = 'manu_ai_voice_uri'
+const PREF_ENGINE_KEY = 'manu_ai_stt_engine'
 
 export function useVoiceEngine() {
   const [capabilities, setCapabilities] = useState<VoiceCapabilities>(() => {

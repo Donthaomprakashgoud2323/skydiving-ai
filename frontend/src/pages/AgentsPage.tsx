@@ -72,12 +72,20 @@ export function AgentsPage() {
             <div>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold text-[#03101d]"
-                    style={{ background: agent.accent_color }}
-                  >
-                    {agent.code.slice(0, 2)}
-                  </div>
+                  {agent.is_orchestrator ? (
+                    <img
+                      src="/manu-ai-icon.jpg"
+                      alt="MANU AI"
+                      className="h-11 w-11 shrink-0 rounded-xl object-cover ring-2 ring-cyan-400/50 shadow-md shadow-cyan-500/25"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold text-[#03101d]"
+                      style={{ background: agent.accent_color }}
+                    >
+                      {agent.code.slice(0, 2)}
+                    </div>
+                  )}
                   <div>
                     <div className="flex items-center gap-2">
                       <h2 className="font-display text-base font-bold text-white">{agent.code}</h2>

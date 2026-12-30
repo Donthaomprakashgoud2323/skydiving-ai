@@ -1,4 +1,4 @@
-# SKYDIVING AI — Deployment Guide
+# MANU AI — Deployment Guide
 
 ## 1. Local Development
 
@@ -9,7 +9,7 @@
 
 ### Backend Setup
 ```bash
-cd skydiving-ai/backend
+cd manu-ai/backend
 cp .env.example .env
 # Add GROQ_API_KEY (or any OpenAI-compatible AI_API_KEY + AI_BASE_URL)
 python3 -m venv .venv
@@ -23,14 +23,14 @@ uvicorn app.main:app --reload --port 8000
 
 ### Frontend Setup
 ```bash
-cd skydiving-ai/frontend
+cd manu-ai/frontend
 npm install
 npm run dev
 ```
 
 Open `http://localhost:5173`. Default dev account:
-- Email: `pilot@skydiving.ai`
-- Password: `SkydivingOS!2026`
+- Email: `pilot@manu.ai`
+- Password: `ManuAIOS!2026`
 
 *(Or run both together with `./scripts/dev.sh`.)*
 
@@ -41,7 +41,7 @@ Open `http://localhost:5173`. Default dev account:
 SQLite tables are auto-created on startup for convenience, and Alembic is configured for production schema migrations (PostgreSQL or SQLite):
 
 ```bash
-cd skydiving-ai/backend
+cd manu-ai/backend
 source .venv/bin/activate
 alembic upgrade head
 ```
@@ -59,7 +59,7 @@ alembic upgrade head
 
 1. Copy and edit environment configuration:
    ```bash
-   cd skydiving-ai
+   cd manu-ai
    cp backend/.env.example backend/.env
    ```
    Set:

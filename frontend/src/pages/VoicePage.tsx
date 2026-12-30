@@ -329,21 +329,30 @@ export function VoicePage() {
             id="nova-mic-orb"
             type="button"
             onClick={() => (voice.isListening ? voice.stopListening() : beginListening())}
-            className={`relative z-10 flex h-28 w-28 items-center justify-center rounded-full border-2 transition ${
+            className={`relative z-10 flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-2 transition ${
               mode === 'listening'
-                ? 'border-cyan-300 bg-cyan-500/25 shadow-[0_0_50px_rgba(0,212,255,0.55)]'
+                ? 'border-cyan-300 bg-cyan-500/25 shadow-[0_0_54px_rgba(0,212,255,0.6)]'
                 : mode === 'speaking'
-                ? 'border-teal-300 bg-teal-500/25 shadow-[0_0_50px_rgba(20,184,166,0.45)]'
+                ? 'border-teal-300 bg-teal-500/25 shadow-[0_0_54px_rgba(20,184,166,0.5)]'
                 : mode === 'thinking'
-                ? 'border-sky-300 bg-sky-500/20 shadow-[0_0_40px_rgba(14,165,233,0.4)]'
-                : 'border-sky-500/40 bg-slate-900/90 hover:border-cyan-400 hover:shadow-[0_0_30px_rgba(0,212,255,0.25)]'
+                ? 'border-sky-300 bg-sky-500/20 shadow-[0_0_44px_rgba(14,165,233,0.45)]'
+                : 'border-cyan-400/55 bg-slate-900/90 hover:border-cyan-300 hover:shadow-[0_0_36px_rgba(0,212,255,0.38)]'
             }`}
           >
-            {voice.isListening ? (
-              <MicOff className="h-10 w-10 text-cyan-200" />
-            ) : (
-              <Mic className="h-10 w-10 text-cyan-400" />
-            )}
+            <img
+              src="/manu-ai-icon.jpg"
+              alt="MANU AI Voice"
+              className={`h-full w-full object-cover transition ${
+                voice.isListening ? 'scale-105 brightness-110' : 'brightness-95'
+              }`}
+            />
+            <span className="absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full border border-cyan-300/60 bg-[#050a14]/90 shadow-lg">
+              {voice.isListening ? (
+                <MicOff className="h-4 w-4 text-cyan-200" />
+              ) : (
+                <Mic className="h-4 w-4 text-cyan-400" />
+              )}
+            </span>
           </button>
         </div>
 

@@ -1,1 +1,1 @@
-"""SKYDIVING AI - Backend Package."""
+"""MANU AI - Backend Package."""

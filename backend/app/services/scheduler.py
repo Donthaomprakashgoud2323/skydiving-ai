@@ -9,7 +9,7 @@ from apscheduler.triggers.date import DateTrigger
 from app.database.session import SessionLocal
 from app.models.entities import AuditLog, Automation, Notification
 
-logger = logging.getLogger("skydiving.scheduler")
+logger = logging.getLogger("manu_ai.scheduler")
 scheduler = BackgroundScheduler(timezone="UTC")
 
 

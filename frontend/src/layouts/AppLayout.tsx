@@ -84,12 +84,14 @@ export function AppLayout() {
       >
         <div className="flex h-16 items-center justify-between border-b border-sky-500/12 px-5">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 shadow-lg shadow-cyan-500/25">
-              <span className="font-display text-sm font-bold text-[#03101d]">M</span>
-            </div>
+            <img
+              src="/manu-ai-icon.jpg"
+              alt="MANU AI"
+              className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-cyan-400/50 shadow-lg shadow-cyan-500/25"
+            />
             <div className="leading-tight">
               <div className="font-display text-sm font-bold tracking-wide text-slate-100">
-                SKYDIVING AI
+                MANU AI
               </div>
               <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-cyan-400/90">
                 MANU OS v1.0

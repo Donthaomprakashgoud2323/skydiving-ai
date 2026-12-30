@@ -16,14 +16,14 @@ export function applyTheme(themeId: string) {
   document.documentElement.style.setProperty('--accent-cyan', t.accent)
   document.documentElement.style.setProperty('--accent-blue', t.blue)
   document.documentElement.style.setProperty('--bg-void', t.bg)
-  localStorage.setItem('skydiving_theme', t.id)
+  localStorage.setItem('manu_ai_theme', t.id)
 }
 
 export function SettingsPage() {
   const { user, refreshUser, logout } = useAuth()
   const [username, setUsername] = useState(user?.username || '')
   const [theme, setTheme] = useState(
-    () => user?.preferences?.theme || localStorage.getItem('skydiving_theme') || 'dark-cyan'
+    () => user?.preferences?.theme || localStorage.getItem('manu_ai_theme') || 'dark-cyan'
   )
   const [voiceRate, setVoiceRate] = useState(Number(user?.preferences?.voice_rate ?? 1.0))
   const [autoMemory, setAutoMemory] = useState(Boolean(user?.preferences?.auto_save_memory ?? true))
@@ -47,7 +47,7 @@ export function SettingsPage() {
     setApprovals(a)
     setModels(mod.models || [])
     setActiveModel(mod.active_model || '')
-    const savedModel = s.ai_config?.value?.model || localStorage.getItem('skydiving_ai_model') || ''
+    const savedModel = s.ai_config?.value?.model || localStorage.getItem('manu_ai_model') || ''
     setSelectedModel(savedModel)
   }
 
@@ -59,9 +59,9 @@ export function SettingsPage() {
     e.preventDefault()
     applyTheme(theme)
     if (selectedModel) {
-      localStorage.setItem('skydiving_ai_model', selectedModel)
+      localStorage.setItem('manu_ai_model', selectedModel)
     } else {
-      localStorage.removeItem('skydiving_ai_model')
+      localStorage.removeItem('manu_ai_model')
     }
     await Promise.all([
       apiRequest('/auth/me', {
@@ -306,7 +306,7 @@ export function SettingsPage() {
         className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
       >
         <LogOut className="h-4 w-4" />
-        Sign out of SKYDIVING AI
+        Sign out of MANU AI
       </button>
     </div>
   )
